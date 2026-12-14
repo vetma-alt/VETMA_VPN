@@ -200,7 +200,7 @@ def main():
     if len(chosen)<5 or len(chosen_bs)<5:
         raise SystemExit("Need 5 additional unique nodes from 5 different countries per pool after AUTO; standard=" + str(len(chosen)) + ", BS=" + str(len(chosen_bs)) + ". No incomplete subscription published.")
 
-    out=[rename(auto_std[0][0],"AUTO"),rename(auto_bs[0][0],"AUTO BS")]
+    out=["#profile-title: VETMA VPN", "#announce: telegram: t.me/amvkm ; t.me/vetmavpn", "#support-url: https://t.me/amvkm", rename(auto_std[0][0],"AUTO"),rename(auto_bs[0][0],"AUTO BS")]
     out.extend(rename(u,f"{flag(code)} {name}") for u,name,code in chosen)
     out.extend(rename(u,f"{flag(code)} 🏳️ {name}") for u,name,code in chosen_bs)
     print("Selected standard countries:", ", ".join(name for _,name,_ in chosen))
