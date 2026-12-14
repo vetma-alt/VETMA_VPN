@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-COUNT = 10
+COUNT = 10  # exactly ten named entries in each pool
 UA = "VETMA-VPN-Builder/2.0"
 SOURCES = {
     # Top 100 is ordered by median delay; every entry passed 3 real proxied-request rounds.
