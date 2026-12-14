@@ -104,7 +104,7 @@ def country_map(uris):
             hosts[uri] = host
     unique_hosts = list(dict.fromkeys(hosts.values()))
     def resolve(host):
-        if re.fullmatch(r"\\d{1,3}(?:\\.\\d{1,3}){3}", host):
+        if re.fullmatch(r"\d{1,3}(?:\.\d{1,3}){3}", host):
             return host
         return resolve_ip(host)
     with concurrent.futures.ThreadPoolExecutor(max_workers=48) as ex:
