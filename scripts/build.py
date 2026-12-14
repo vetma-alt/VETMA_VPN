@@ -10,7 +10,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-PER_POOL = 10
+ORDINARY_NAMED = 13
+BS_NAMED = 10
 UA = "VETMA-VPN-Builder/3.0"
 
 # One source per purpose. Both upstream projects publish pre-validated lists.
@@ -203,19 +204,19 @@ def main():
     # Pick one recommended AUTO candidate plus ten separate named entries.
     # The AUTO entries are static best-ranked picks from the upstream order.
     used = set()
-    ordinary = choose(ordinary_pool, PER_POOL + 1, used)
-    if len(ordinary) != PER_POOL + 1:
+    ordinary = choose(ordinary_pool, ORDINARY_NAMED + 1, used)
+    if len(ordinary) != ORDINARY_NAMED + 1:
         raise SystemExit(
             f"Build stopped: ordinary pool has only {len(ordinary)} usable unique "
-            f"configs; need {PER_POOL + 1}. Nothing was published."
+            f"configs; need {ORDINARY_NAMED + 1}. Nothing was published."
         )
     used.update(identity(uri) for uri, _ in ordinary)
 
-    bs = choose(bs_pool, PER_POOL + 1, used)
-    if len(bs) != PER_POOL + 1:
+    bs = choose(bs_pool, BS_NAMED + 1, used)
+    if len(bs) != BS_NAMED + 1:
         raise SystemExit(
             f"Build stopped: BS pool has only {len(bs)} usable unique configs "
-            f"after cross-pool deduplication; need {PER_POOL + 1}. "
+            f"after cross-pool deduplication; need {BS_NAMED + 1}. "
             "Nothing was published."
         )
     used.update(identity(uri) for uri, _ in bs)
@@ -239,12 +240,12 @@ def main():
 
     entries = [line for line in output if not line.startswith("#")]
     keys = [identity(line) for line in entries]
-    if len(entries) != 22 or len(set(keys)) != 22:
-        raise SystemExit("Internal validation failed: expected exactly 22 unique entries.")
+    if len(entries) != 25 or len(set(keys)) != 25:
+        raise SystemExit("Internal validation failed: expected exactly 25 unique entries.")
 
     # Validate that every node has the expected group marker and a readable name.
-    ordinary_names = [urllib.parse.unquote(line.rsplit("#", 1)[-1]) for line in entries[2:12]]
-    bs_names = [urllib.parse.unquote(line.rsplit("#", 1)[-1]) for line in entries[12:22]]
+    ordinary_names = [urllib.parse.unquote(line.rsplit("#", 1)[-1]) for line in entries[2:15]]
+    bs_names = [urllib.parse.unquote(line.rsplit("#", 1)[-1]) for line in entries[15:25]]
     if any(not name.endswith("| 🚀") for name in ordinary_names):
         raise SystemExit("Ordinary group label validation failed.")
     if any(not name.endswith("| 🏳") for name in bs_names):
@@ -253,12 +254,12 @@ def main():
     (DIST / "subscription.txt").write_text(
         "\n".join(output) + "\n", encoding="utf-8"
     )
-    (DIST / "subscription-count.txt").write_text("22\n", encoding="utf-8")
+    (DIST / "subscription-count.txt").write_text("25\n", encoding="utf-8")
 
-    print("ORDER: AUTO ОБЫЧ, AUTO BS, 10 ordinary, 10 BS")
+    print("ORDER: AUTO ОБЫЧ, AUTO BS, 13 ordinary, 10 BS")
     print("Ordinary countries:", ", ".join(code for _, code in ordinary))
     print("BS countries:", ", ".join(code for _, code in bs))
-    print("Published exactly 22 unique proxy entries.")
+    print("Published exactly 25 unique proxy entries.")
 
 
 if __name__ == "__main__":
