@@ -135,7 +135,17 @@ def country_flag(code):
 
 
 def rename(uri, label):
-    # Remove the upstream remark, keep all connection parameters unchanged.
+    # VMess stores its display name inside the Base64 JSON "ps" field.
+    # A trailing URI fragment is ignored by some clients for VMess links.
+    if uri.lower().startswith("vmess://"):
+        data = vmess_data(uri)
+        data["ps"] = label
+        data["name"] = label
+        payload = base64.b64encode(
+            json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        ).decode("ascii")
+        return "vmess://" + payload
+    # Other supported URI schemes use the standard fragment remark.
     return uri.split("#", 1)[0] + "#" + urllib.parse.quote(label, safe="")
 
 
@@ -243,12 +253,20 @@ def main():
     if len(entries) != 25 or len(set(keys)) != 25:
         raise SystemExit("Internal validation failed: expected exactly 25 unique entries.")
 
-    # Validate that every node has the expected group marker and a readable name.
-    ordinary_names = [urllib.parse.unquote(line.rsplit("#", 1)[-1]) for line in entries[2:15]]
-    bs_names = [urllib.parse.unquote(line.rsplit("#", 1)[-1]) for line in entries[15:25]]
-    if any(not name.endswith("| 🚀") for name in ordinary_names):
+    # Validate names using each protocol's actual display-name field.
+    def display_name(uri):
+        if uri.lower().startswith("vmess://"):
+            return str(vmess_data(uri).get("ps") or "")
+        return urllib.parse.unquote(uri.rsplit("#", 1)[-1])
+
+    all_names = [display_name(line) for line in entries]
+    if all_names[0] != "AUTO ОБЫЧ" or all_names[1] != "AUTO BS":
+        raise SystemExit("AUTO display-name validation failed.")
+    ordinary_names = all_names[2:15]
+    bs_names = all_names[15:25]
+    if len(ordinary_names) != 13 or any(not name.endswith("| 🚀") for name in ordinary_names):
         raise SystemExit("Ordinary group label validation failed.")
-    if any(not name.endswith("| 🏳") for name in bs_names):
+    if len(bs_names) != 10 or any(not name.endswith("| 🏳") for name in bs_names):
         raise SystemExit("BS group label validation failed.")
 
     (DIST / "subscription.txt").write_text(
