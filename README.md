@@ -1,11 +1,12 @@
 # VETMA VPN
 
-Автоматическая сборка публичной HAPP-подписки из открытых V2Ray-источников.
+Автоматическая сборка публичной HAPP-подписки из открытых V2Ray-источников, включая ежедневно проверяемые подборки с проверкой реального TLS-трафика.
 
 ## Подписка
 
 - HAPP URL: `https://raw.githubusercontent.com/vetma-alt/VETMA_VPN/main/dist/subscription.txt`
 - Deep link: `happ://add/https://raw.githubusercontent.com/vetma-alt/VETMA_VPN/main/dist/subscription.txt`
+- Telegram links in HAPP: profile website → `https://t.me/vetmavpn`; support → `https://t.me/amvkm`
 
 ## Порядок — строго 12 записей
 
@@ -14,7 +15,7 @@
 3–7. Пять обычных узлов с флагом и названием страны.
 8–12. Пять BS-узлов с флагом, `🏳️` и названием страны.
 
-Сборка запускается каждые 4 часа и вручную через GitHub Actions.
+Сборка запускается каждые 4 часа и вручную через GitHub Actions. Среди обычных источников используются `morpheusadam/v2ray-config` (узлы с высоким рейтингом и реальным TLS-тестом), `nodesradar` (проверки стабильности за 28 тестов, обновление каждые 6 часов) и `Parsabrg/free_sub` (проверка HTTPS-трафика через Xray). BS-пул сохраняет отдельный специализированный источник.
 
 ## Ограничения
 
