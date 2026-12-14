@@ -95,31 +95,43 @@ def is_shared_edge(record):
     isp = str(record.get("isp", "")).lower()
     return "13335" in asn or "cloudflare" in org or "cloudflare" in isp
 
-def country_for_ip(ip):
-    if not ip: return None
-    try:
-        req=urllib.request.Request("https://ipwho.is/"+urllib.parse.quote(ip,safe=""),headers={"User-Agent":UA})
-        with urllib.request.urlopen(req,timeout=8) as r: d=json.load(r)
-        conn=d.get("connection") or {}
-        if d.get("success") and d.get("country") and d.get("country_code") and not is_shared_edge({
-            "asn":conn.get("asn"),"org":conn.get("org"),"isp":conn.get("isp")}):
-            return (d["country"],d["country_code"].upper())
-    except Exception: pass
-    try:
-        url="http://ip-api.com/json/"+urllib.parse.quote(ip,safe="")+"?fields=status,country,countryCode,as,org,isp"
-        req=urllib.request.Request(url,headers={"User-Agent":UA})
-        with urllib.request.urlopen(req,timeout=8) as r: d=json.load(r)
-        if d.get("status")=="success" and d.get("country") and d.get("countryCode") and not is_shared_edge({
-            "asn":d.get("as"),"org":d.get("org"),"isp":d.get("isp")}):
-            return (d["country"],d["countryCode"].upper())
-    except Exception: pass
-    return None
-
-def country(uri):
-    host,_=host_port(uri)
-    if not host: return None
-    ip=host if re.fullmatch(r"\d{1,3}(?:\.\d{1,3}){3}",host) else resolve_ip(host)
-    return country_for_ip(ip)
+def country_map(uris):
+    """Resolve candidate hosts, then geolocate IPs in batches (100 per request)."""
+    hosts = {}
+    for uri in uris:
+        host, _ = host_port(uri)
+        if host:
+            hosts[uri] = host
+    unique_hosts = list(dict.fromkeys(hosts.values()))
+    def resolve(host):
+        if re.fullmatch(r"\\d{1,3}(?:\\.\\d{1,3}){3}", host):
+            return host
+        return resolve_ip(host)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=48) as ex:
+        resolved = list(ex.map(resolve, unique_hosts))
+    host_ips = {h: ip for h, ip in zip(unique_hosts, resolved) if ip}
+    ips = list(dict.fromkeys(host_ips.values()))
+    records = {}
+    for start in range(0, len(ips), 100):
+        chunk = ips[start:start+100]
+        try:
+            req = urllib.request.Request(
+                "http://ip-api.com/batch?fields=status,country,countryCode,as,org,isp",
+                data=json.dumps([{"query": ip} for ip in chunk]).encode(),
+                headers={"User-Agent": UA, "Content-Type": "application/json"},
+                method="POST")
+            with urllib.request.urlopen(req, timeout=20) as r:
+                batch = json.load(r)
+            if isinstance(batch, list):
+                for ip, d in zip(chunk, batch):
+                    if (d.get("status") == "success" and d.get("country")
+                        and d.get("countryCode") and not is_shared_edge({
+                            "asn": d.get("as"), "org": d.get("org"), "isp": d.get("isp")})):
+                        records[ip] = (d["country"], d["countryCode"].upper())
+        except Exception as e:
+            print("Geo batch unavailable:", str(e)[:160])
+    return {uri: records[host_ips[host]] for uri, host in hosts.items()
+            if host in host_ips and host_ips[host] in records}
 
 def flag(code):
     if not re.fullmatch(r"[A-Z]{2}", code or "") or code in ("XK",):
@@ -156,9 +168,8 @@ def main():
     bs_ranked=sorted((reachable.get(u,9999),u) for u in pools["bs"])
     geo_targets=list(dict.fromkeys([u for _,u in std_reachable[:1000]]+[u for _,u in bs_ranked[:500]]))
     print("reachable standard:",len(std_reachable),"reachable BS:",sum(1 for u in pools["bs"] if u in reachable))
-    with concurrent.futures.ThreadPoolExecutor(max_workers=48) as ex:
-        geo=list(ex.map(country,geo_targets))
-    info={u:c for u,c in zip(geo_targets,geo) if c}
+    info=country_map(geo_targets)
+    print("Geolocated candidates:",len(info),"of",len(geo_targets))
     std=[(ms,u,info[u]) for ms,u in std_reachable if u in info and flag(info[u][1])]
     bs=[(ms,u,info[u]) for ms,u in bs_ranked if u in info and flag(info[u][1])]
     std.sort(); bs.sort()
