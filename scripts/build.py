@@ -22,7 +22,7 @@ SOURCES = {
 }
 
 URI_RE = re.compile(
-    r"(?im)^\s*((?:vless|vmess|trojan|ss|hy2|hysteria2|tuic)://\S+)\s*$"
+    r"(?im)^[ \t]*((?:vless|vmess|trojan|ss|hy2|hysteria2|tuic)://[^\s]+)[ \t]*$"
 )
 
 # Short display labels. Country flags are generated from the source ISO-2 code.
