@@ -208,8 +208,7 @@ def main():
     out.extend(rename(u,f"{flag(code)} 🏳️ {name}") for u,name,code in chosen_bs)
     print("Selected standard countries:", ", ".join(name for _,name,_ in chosen))
     print("Selected BS countries:", ", ".join(name for _,name,_ in chosen_bs))
-    if len(out)!=15 or sum(1 for line in out if "://" in line)==12: pass
-    else: raise SystemExit("Internal error: subscription must contain exactly 12 proxy entries")
+    if sum(1 for line in out if not line.startswith("#")) != 12: raise SystemExit("Internal error: subscription must contain exactly 12 proxy entries")
     (DIST/"subscription.txt").write_text("\n".join(out)+"\n",encoding="utf-8")
     (DIST/"subscription-count.txt").write_text("12\n",encoding="utf-8")
     print("Published exactly 12 nodes.")
