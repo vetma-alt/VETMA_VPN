@@ -133,17 +133,18 @@ def main():
     for uri,ms in zip(all_items,checks):
         if ms is not None: candidates.append((ms,uri))
     candidates.sort(key=lambda x:x[0])
-    # Geolocate each source pool independently; a combined top-N was starving BS nodes.
+    # Keep pools independent. Standard nodes must pass TCP; BS nodes are
+    # geolocated even when TCP probing fails because some networks block probes.
     reachable={u:ms for ms,u in candidates}
     std_reachable=sorted((ms,u) for u in pools["standard"] if u in reachable for ms in [reachable[u]])
-    bs_reachable=sorted((ms,u) for u in pools["bs"] if u in reachable for ms in [reachable[u]])
-    geo_targets=list(dict.fromkeys([u for _,u in std_reachable[:250]]+[u for _,u in bs_reachable[:250]]))
-    print("reachable standard:",len(std_reachable),"reachable BS:",len(bs_reachable))
-    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
+    bs_ranked=sorted((reachable.get(u,9999),u) for u in pools["bs"])
+    geo_targets=list(dict.fromkeys([u for _,u in std_reachable[:250]]+[u for _,u in bs_ranked[:250]]))
+    print("reachable standard:",len(std_reachable),"reachable BS:",sum(1 for u in pools["bs"] if u in reachable))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=24) as ex:
         geo=list(ex.map(country,geo_targets))
     info={u:c for u,c in zip(geo_targets,geo) if c}
     std=[(ms,u,info[u]) for ms,u in std_reachable if u in info]
-    bs=[(ms,u,info[u]) for ms,u in bs_reachable if u in info]
+    bs=[(ms,u,info[u]) for ms,u in bs_ranked if u in info]
     std.sort(); bs.sort()
     if len(std)<5 or len(bs)<5:
         raise SystemExit(f"Not enough reachable nodes for 12 entries: standard={len(std)}, BS={len(bs)}. No incomplete subscription published.")
