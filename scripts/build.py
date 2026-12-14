@@ -50,6 +50,19 @@ def host_port(uri):
             return d.get("add"),int(d.get("port",0))
         return p.hostname,p.port
     except Exception: return None,None
+def identity(uri):
+    """Deduplicate links that point to the same proxy, even if labels/paths differ."""
+    try:
+        p=urllib.parse.urlsplit(uri)
+        q=urllib.parse.parse_qs(p.query)
+        user=p.username or ""
+        # Keep distinct Reality/TLS identities, but ignore path and fragment variations.
+        sni=(q.get("sni") or [""])[0]
+        pbk=(q.get("pbk") or q.get("publickey") or [""])[0]
+        return (p.scheme.lower(), user, (p.hostname or "").lower(), p.port, sni.lower(), pbk)
+    except Exception:
+        return uri.split("#",1)[0]
+
 def latency(uri):
     host,port=host_port(uri)
     if not host or not port: return None
@@ -76,8 +89,12 @@ def main():
     for kind,urls in SOURCES.items():
         items=[]
         for url in urls: items.extend(extract(fetch(url)))
-        seen=set(); pools[kind]=[x for x in items if not (x in seen or seen.add(x))]
-        print(kind,"downloaded:",len(pools[kind]))
+        seen=set(); pools[kind]=[]
+        for item in items:
+            key=identity(item)
+            if key not in seen:
+                seen.add(key); pools[kind].append(item)
+        print(kind,"unique proxies:",len(pools[kind]))
     # TCP reachability is only a basic filter, not a VPN authentication test.
     candidates=[]
     all_items=list(dict.fromkeys(pools["standard"]+pools["bs"]))
