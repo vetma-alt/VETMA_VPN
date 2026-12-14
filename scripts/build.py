@@ -71,15 +71,33 @@ def latency(uri):
         with socket.create_connection((host,port),timeout=2.8): pass
         return round((time.monotonic()-start)*1000)
     except Exception: return None
+def resolve_ip(host):
+    try:
+        return socket.gethostbyname(host)
+    except Exception:
+        return None
+
+def country_for_ip(ip):
+    if not ip: return None
+    try:
+        req=urllib.request.Request("https://ipwho.is/"+urllib.parse.quote(ip,safe=""),headers={"User-Agent":UA})
+        with urllib.request.urlopen(req,timeout=8) as r: d=json.load(r)
+        if d.get("success") and d.get("country"): return d["country"]
+    except Exception: pass
+    try:
+        url="http://ip-api.com/json/"+urllib.parse.quote(ip,safe="")+"?fields=status,country"
+        req=urllib.request.Request(url,headers={"User-Agent":UA})
+        with urllib.request.urlopen(req,timeout=8) as r: d=json.load(r)
+        if d.get("status")=="success" and d.get("country"): return d["country"]
+    except Exception: pass
+    return None
+
 def country(uri):
     host,_=host_port(uri)
-    if not host: return "Unknown"
-    try:
-        req=urllib.request.Request("https://ipwho.is/"+urllib.parse.quote(host,safe=""),headers={"User-Agent":UA})
-        with urllib.request.urlopen(req,timeout=4) as r: d=json.load(r)
-        if d.get("success"): return d.get("country") or "Unknown"
-    except Exception: pass
-    return "Unknown"
+    if not host: return None
+    ip=host if re.fullmatch(r"\\d{1,3}(?:\\.\\d{1,3}){3}",host) else resolve_ip(host)
+    return country_for_ip(ip)
+
 def rename(uri,label):
     clean=uri.split("#",1)[0]
     return clean+"#"+urllib.parse.quote(label,safe=" 🇺🇸🇩🇪🇳🇱🇫🇮🇫🇷🇵🇱🇬🇧🇸🇪🇨🇦🇯🇵🇸🇬🇹🇷🇷🇺🇨🇭🇷🇴🇨🇿🇦🇹🇮🇹🇪🇸🇺🇦🇭🇰🇮🇳🇧🇷🏳️")
@@ -103,38 +121,43 @@ def main():
     for uri,ms in zip(all_items,checks):
         if ms is not None: candidates.append((ms,uri))
     candidates.sort(key=lambda x:x[0])
-    # Geolocate the fastest reachable nodes; unknowns are retained only for AUTO pools.
-    with concurrent.futures.ThreadPoolExecutor(max_workers=24) as ex:
-        geo=list(ex.map(country,[u for _,u in candidates[:160]]))
-    info={u:(ms,c) for (ms,u),c in zip(candidates[:160],geo)}
-    std=[(ms,u,info.get(u,(ms,"Unknown"))[1]) for ms,u in candidates if u in set(pools["standard"])]
-    bs=[(ms,u,info.get(u,(ms,"Unknown"))[1]) for ms,u in candidates if u in set(pools["bs"])]
+    # Geolocate a larger candidate window with conservative concurrency to avoid API throttling.
+    geo_targets=candidates[:400]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as ex:
+        geo=list(ex.map(country,[u for _,u in geo_targets]))
+    info={u:(ms,c) for (ms,u),c in zip(geo_targets,geo) if c}
+    std=[(ms,u,info[u][1]) for ms,u in candidates if u in set(pools["standard"]) and u in info]
+    bs=[(ms,u,info[u][1]) for ms,u in candidates if u in set(pools["bs"]) and u in info]
     std.sort(); bs.sort()
     if len(std)<5 or len(bs)<5:
         raise SystemExit(f"Not enough reachable nodes for 12 entries: standard={len(std)}, BS={len(bs)}. No incomplete subscription published.")
     def flag(c): return FLAGS.get(c,"🌐")
-    # AUTO entries are fastest currently reachable nodes in their respective source pools.
-    out=[rename(std[0][1],"AUTO"),rename(bs[0][1],"AUTO BS")]
-    chosen=[]
+    # AUTO entries are fastest currently reachable nodes. The same proxy must not
+    # appear again in either named list or in the other pool.
+    def take_unique(pool, used, limit):
+        picked=[]
+        for ms,u,c in pool:
+            key=identity(u)
+            if key in used: continue
+            used.add(key)
+            picked.append((u,c))
+            if len(picked)==limit: break
+        return picked
+
     used=set()
-    for ms,u,c in std:
-        if c!="Unknown" and c not in used:
-            chosen.append((u,c)); used.add(c)
-        if len(chosen)==5: break
-    if len(chosen)<5:
-        for ms,u,c in std:
-            if u not in {x[0] for x in chosen}: chosen.append((u,c))
-            if len(chosen)==5: break
+    auto_std=take_unique(std,used,1)
+    auto_bs=take_unique(bs,used,1)
+    if not auto_std or not auto_bs:
+        raise SystemExit("Could not find two distinct reachable AUTO nodes.")
+    chosen=take_unique(std,used,5)
+    chosen_bs=take_unique(bs,used,5)
+    if len(chosen)<5 or len(chosen_bs)<5:
+        raise SystemExit("Need 5 additional unique, geolocated nodes per pool after AUTO; standard=" + str(len(chosen)) + ", BS=" + str(len(chosen_bs)) + ". No incomplete subscription published.")
+    if any(not c for _,c in chosen+chosen_bs):
+        raise SystemExit("A selected node has no verified country; refusing to publish Unknown labels.")
+
+    out=[rename(auto_std[0][0],"AUTO"),rename(auto_bs[0][0],"AUTO BS")]
     out.extend(rename(u,f"{flag(c)} {c}") for u,c in chosen)
-    chosen_bs=[]; used=set()
-    for ms,u,c in bs:
-        if c!="Unknown" and c not in used:
-            chosen_bs.append((u,c)); used.add(c)
-        if len(chosen_bs)==5: break
-    if len(chosen_bs)<5:
-        for ms,u,c in bs:
-            if u not in {x[0] for x in chosen_bs}: chosen_bs.append((u,c))
-            if len(chosen_bs)==5: break
     out.extend(rename(u,f"{flag(c)} 🏳️ {c}") for u,c in chosen_bs)
     if len(out)!=12: raise SystemExit("Internal error: subscription must contain exactly 12 entries")
     (DIST/"subscription.txt").write_text("\n".join(out)+"\n",encoding="utf-8")
