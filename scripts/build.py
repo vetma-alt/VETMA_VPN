@@ -51,17 +51,29 @@ def host_port(uri):
         return p.hostname,p.port
     except Exception: return None,None
 def identity(uri):
-    """Deduplicate links that point to the same proxy, even if labels/paths differ."""
+    """Stable proxy identity, including decoded VMess endpoints."""
     try:
         p=urllib.parse.urlsplit(uri)
+        if p.scheme.lower()=="vmess":
+            raw=uri[7:].split("#",1)[0]
+            raw += "="*((4-len(raw)%4)%4)
+            d=json.loads(base64.b64decode(raw))
+            return ("vmess",str(d.get("add","")).lower(),str(d.get("port","")),
+                    str(d.get("id","")),str(d.get("aid","")),
+                    str(d.get("net","")),str(d.get("tls","")),
+                    str(d.get("sni","")))
         q=urllib.parse.parse_qs(p.query)
-        user=p.username or ""
-        # Keep distinct Reality/TLS identities, but ignore path and fragment variations.
-        sni=(q.get("sni") or [""])[0]
-        pbk=(q.get("pbk") or q.get("publickey") or [""])[0]
-        return (p.scheme.lower(), user, (p.hostname or "").lower(), p.port, sni.lower(), pbk)
+        return (p.scheme.lower(),(p.hostname or "").lower(),p.port,
+                p.username or "",p.password or "",
+                (q.get("sni") or [""])[0].lower(),
+                (q.get("pbk") or q.get("publickey") or [""])[0],
+                (q.get("sid") or [""])[0],
+                (q.get("type") or [""])[0],
+                (q.get("security") or [""])[0],
+                (q.get("flow") or [""])[0])
     except Exception:
         return uri.split("#",1)[0]
+
 
 def latency(uri):
     host,port=host_port(uri)
@@ -121,13 +133,17 @@ def main():
     for uri,ms in zip(all_items,checks):
         if ms is not None: candidates.append((ms,uri))
     candidates.sort(key=lambda x:x[0])
-    # Geolocate a larger candidate window with conservative concurrency to avoid API throttling.
-    geo_targets=candidates[:400]
-    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as ex:
-        geo=list(ex.map(country,[u for _,u in geo_targets]))
-    info={u:(ms,c) for (ms,u),c in zip(geo_targets,geo) if c}
-    std=[(ms,u,info[u][1]) for ms,u in candidates if u in set(pools["standard"]) and u in info]
-    bs=[(ms,u,info[u][1]) for ms,u in candidates if u in set(pools["bs"]) and u in info]
+    # Geolocate each source pool independently; a combined top-N was starving BS nodes.
+    reachable={u:ms for ms,u in candidates}
+    std_reachable=sorted((ms,u) for u in pools["standard"] if u in reachable for ms in [reachable[u]])
+    bs_reachable=sorted((ms,u) for u in pools["bs"] if u in reachable for ms in [reachable[u]])
+    geo_targets=list(dict.fromkeys([u for _,u in std_reachable[:250]]+[u for _,u in bs_reachable[:250]]))
+    print("reachable standard:",len(std_reachable),"reachable BS:",len(bs_reachable))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
+        geo=list(ex.map(country,geo_targets))
+    info={u:c for u,c in zip(geo_targets,geo) if c}
+    std=[(ms,u,info[u]) for ms,u in std_reachable if u in info]
+    bs=[(ms,u,info[u]) for ms,u in bs_reachable if u in info]
     std.sort(); bs.sort()
     if len(std)<5 or len(bs)<5:
         raise SystemExit(f"Not enough reachable nodes for 12 entries: standard={len(std)}, BS={len(bs)}. No incomplete subscription published.")
