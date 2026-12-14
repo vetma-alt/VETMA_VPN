@@ -1,6 +1,6 @@
-#profile-title: VETMA VPN
-#announce: telegram: t.me/amvkm ; t.me/vetmavpn
+#profile-web-page-url: https://t.me/vetmavpn
 #support-url: https://t.me/amvkm
+#profile-title: VETMA VPN
 vless://621e8a54-2947-4a98-b0e0-f9048a426e34@199.232.0.39:443/?type=ws&encryption=none&flow=&host=Elenav2ray.my.id&path=%2FVLESS%3Fed%3D2560&security=tls&sni=ELENaV2Ray.My.iD&fp=edge#AUTO
 vless://595cc792-0257-4673-9079-4e1247519c6f@69.12.83.228:443?type=tcp&security=reality&flow=xtls-rprx-vision&sni=ign.com&pbk=6Ra2AsVwORJlxqvQ9YHAfHFk8Z0HZIrWuXxlBEYpwQY&fp=chrome&sid=e7b5024fd83a16c9#AUTO BS
 vless://2c665ae0-9611-4a12-83e1-47a3ce9468b5@199.232.129.192:443?&security=tls&fp=chrome&sni=xmit-pakari-nanistam.global.ssl.fastly.net&type=ws&headerType=none&host=xmit-pakari-nanistam.global.ssl.fastly.net&path=%2F#%F0%9F%87%BA%F0%9F%87%B8 United States
