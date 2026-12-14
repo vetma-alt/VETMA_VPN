@@ -17,7 +17,7 @@ COUNT = 10  # exactly ten named entries in each pool
 UA = "VETMA-VPN-Builder/2.0"
 SOURCES = {
     # Top 100 is ordered by median delay; every entry passed 3 real proxied-request rounds.
-    "standard": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt",
+    "standard": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt",
     # Dedicated mobile whitelist/CIDR list; upstream tests reachability, latency and speed inside Russia.
     "bs": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/Vless-Reality-White-Lists-Rus-Mobile.txt",
 }
@@ -214,22 +214,33 @@ def main():
 
     used = set()
 
-    def take(candidates, amount):
+    def take(candidates, amount, diversify=False):
         chosen = []
-        for _, _, uri, code in candidates:
-            key = identity(uri)
-            if key in used:
-                continue
-            used.add(key)
-            chosen.append((uri, code))
+        seen_countries = set()
+        # First pass prefers one node per country; second pass fills any remaining
+        # slots with the fastest remaining unique nodes if the source lacks variety.
+        passes = (True, False) if diversify else (False,)
+        for distinct_pass in passes:
+            for _, _, uri, code in candidates:
+                key = identity(uri)
+                if key in used or any(identity(item[0]) == key for item in chosen):
+                    continue
+                if distinct_pass and code in seen_countries:
+                    continue
+                chosen.append((uri, code))
+                seen_countries.add(code)
+                if len(chosen) == amount:
+                    break
             if len(chosen) == amount:
                 break
+        for uri, _ in chosen:
+            used.add(identity(uri))
         return chosen
 
     auto_bs = take(bs, 1)
     auto_standard = take(standard, 1)
     selected_bs = take(bs, COUNT)
-    selected_standard = take(standard, COUNT)
+    selected_standard = take(standard, COUNT, diversify=True)
 
     if not auto_bs or not auto_standard or len(selected_bs) != COUNT or len(selected_standard) != COUNT:
         raise SystemExit(
