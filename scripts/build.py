@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the VETMA VPN HAPP subscription from two curated upstream pools."""
+"""Build the VETMA VPN HAPP subscription: 13 ordinary + 10 BS nodes."""
 import base64
 import html
 import json
