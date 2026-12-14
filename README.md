@@ -4,7 +4,7 @@
 
 ## Источники
 
-- **Обычные VPN:** [0xRadikal/Free-v2ray-Configs](https://github.com/0xRadikal/Free-v2ray-Configs), файл `top100.txt`. Список отсортирован по медианной задержке; upstream сообщает, что каждый конфиг прошёл три независимых раунда реальных запросов через прокси.
+- **Обычные VPN:** [0xRadikal/Free-v2ray-Configs](https://github.com/0xRadikal/Free-v2ray-Configs), файл `top100.txt`. В списке только конфиги, прошедшие три независимых раунда реальных запросов через прокси; при выборе приоритет отдаётся разным странам, затем скорости.
 - **Обход белых списков:** [igareck/vpn-configs-for-russia](https://github.com/igareck/vpn-configs-for-russia), файл `Vless-Reality-White-Lists-Rus-Mobile.txt`. Это отдельная мобильная White List/CIDR-подборка; upstream проводит проверки доступности, задержки и скорости из России.
 
 ## Подписка
