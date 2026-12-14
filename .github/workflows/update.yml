@@ -1,13 +1,11 @@
-
-name: Update VPN subscriptions
+name: Build VETMA VPN subscription
 
 on:
   schedule:
-    - cron: "0 */6 * * *"
+    - cron: "17 */4 * * *"
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
       - "sources.txt"
       - "scripts/**"
@@ -16,23 +14,29 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: vetma-subscription-build
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 20
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Build subscriptions
-        run: bash scripts/build.sh
-
-      - name: Commit results
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build 12-node HAPP subscription
+        run: python scripts/build.py
+      - name: Publish
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dist/
+          git add dist/subscription.txt dist/subscription-count.txt
           if ! git diff --cached --quiet; then
-            git commit -m "Update VPN subscriptions"
+            git commit -m "Update 12-node HAPP subscription"
             git push
           fi
