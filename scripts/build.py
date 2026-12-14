@@ -8,6 +8,9 @@ DIST = ROOT / "dist"
 URI_RE = re.compile(r'(?im)^\s*((?:vless|vmess|trojan|ss|hy2|hysteria2|tuic)://\S+)\s*$')
 SOURCES = {
     "standard": [
+        "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best.txt",
+        "https://radarhub.top/v2ray.txt",
+        "https://parsabrg.github.io/free_sub/sub.txt",
         "https://raw.githubusercontent.com/miladtahanian/V2RayCFGDumper/refs/heads/main/sub.txt",
         "https://raw.githubusercontent.com/kort0881/sbornik-vless/refs/heads/main/subs/vless_001.txt",
         "https://raw.githubusercontent.com/roosterkid/openproxylist/refs/heads/main/V2RAY_RAW.txt",
@@ -200,7 +203,7 @@ def main():
     if len(chosen)<5 or len(chosen_bs)<5:
         raise SystemExit("Need 5 additional unique nodes from 5 different countries per pool after AUTO; standard=" + str(len(chosen)) + ", BS=" + str(len(chosen_bs)) + ". No incomplete subscription published.")
 
-    out=["#profile-title: VETMA VPN", "#announce: telegram: t.me/amvkm ; t.me/vetmavpn", "#support-url: https://t.me/amvkm", rename(auto_std[0][0],"AUTO"),rename(auto_bs[0][0],"AUTO BS")]
+    out=["#profile-title: VETMA VPN", "#profile-web-page-url: https://t.me/vetmavpn", "#support-url: https://t.me/amvkm", rename(auto_std[0][0],"AUTO"),rename(auto_bs[0][0],"AUTO BS")]
     out.extend(rename(u,f"{flag(code)} {name}") for u,name,code in chosen)
     out.extend(rename(u,f"{flag(code)} 🏳️ {name}") for u,name,code in chosen_bs)
     print("Selected standard countries:", ", ".join(name for _,name,_ in chosen))
