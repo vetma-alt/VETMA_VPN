@@ -18,8 +18,13 @@ UA = "VETMA-VPN-Builder/2.0"
 SOURCES = {
     # Top 100 is ordered by median delay; every entry passed 3 real proxied-request rounds.
     "standard": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt",
-    # Dedicated mobile whitelist/CIDR list; upstream tests reachability, latency and speed inside Russia.
-    "bs": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/Vless-Reality-White-Lists-Rus-Mobile.txt",
+    # Multi-country mobile whitelist pool, with country labels based on egress IP and live Xray checks.
+    # Supplemented by two independently maintained whitelist subscriptions.
+    "bs": [
+        "https://raw.githubusercontent.com/indelingDanil/MyAppVPN-subs/output/mobile.txt",
+        "https://raw.githubusercontent.com/zieng2/wl/main/vless_universal.txt",
+        "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/Vless-Reality-White-Lists-Rus-Mobile.txt",
+    ],
 }
 URI_RE = re.compile(r"(?im)^\s*((?:vless|vmess|trojan|ss|hy2|hysteria2|tuic)://\S+)\s*$")
 
@@ -138,13 +143,13 @@ def geo_batch(ips):
 def code_from_remark(uri):
     try:
         remark = urllib.parse.unquote(urllib.parse.urlsplit(uri).fragment)
-        # Common upstream formats: "US 🇺🇸", "🇩🇪 Germany", "🇫🇷 FR".
-        match = re.search(r"\b([A-Z]{2})\b", remark)
-        if match:
-            return match.group(1)
+        # Prefer the actual flag; two-letter tokens may be labels such as VK or ID.
         flags = re.findall(r"[\U0001F1E6-\U0001F1FF]{2}", remark)
         if flags:
             return "".join(chr(ord(c) - 0x1F1E6 + ord("A")) for c in flags[0])
+        match = re.search(r"\b([A-Z]{2})\b", remark)
+        if match:
+            return match.group(1)
     except Exception:
         pass
     return None
@@ -180,7 +185,24 @@ def collect(url):
 
 def main():
     DIST.mkdir(exist_ok=True)
-    pools = {kind: collect(url) for kind, url in SOURCES.items()}
+    pools = {}
+    for kind, source_urls in SOURCES.items():
+        urls = source_urls if isinstance(source_urls, list) else [source_urls]
+        merged = []
+        for url in urls:
+            try:
+                got = collect(url)
+                print(f"{kind}: {len(got)} unique from {url}")
+                merged.extend(got)
+            except Exception as error:
+                print(f"{kind}: source unavailable {url}: {str(error)[:160]}")
+        seen = set()
+        pools[kind] = []
+        for uri in merged:
+            key = identity(uri)
+            if key not in seen:
+                seen.add(key)
+                pools[kind].append(uri)
     for kind, pool in pools.items():
         print(f"{kind}: {len(pool)} unique configs fetched")
 
@@ -214,39 +236,46 @@ def main():
 
     used = set()
 
-    def take(candidates, amount, diversify=False):
+    def take(candidates, amount, diversify=False, excluded_countries=None, non_ru_only=False):
         chosen = []
         seen_countries = set()
-        # First pass prefers one node per country; second pass fills any remaining
-        # slots with the fastest remaining unique nodes if the source lacks variety.
-        passes = (True, False) if diversify else (False,)
-        for distinct_pass in passes:
-            for _, _, uri, code in candidates:
-                key = identity(uri)
-                if key in used or any(identity(item[0]) == key for item in chosen):
-                    continue
-                if distinct_pass and code in seen_countries:
-                    continue
-                chosen.append((uri, code))
-                seen_countries.add(code)
-                if len(chosen) == amount:
-                    break
+        excluded_countries = set(excluded_countries or ())
+        for _, _, uri, code in candidates:
+            key = identity(uri)
+            if key in used or key in {identity(item[0]) for item in chosen}:
+                continue
+            if non_ru_only and code == "RU":
+                continue
+            if code in excluded_countries:
+                continue
+            if diversify and code in seen_countries:
+                continue
+            chosen.append((uri, code))
+            seen_countries.add(code)
             if len(chosen) == amount:
                 break
         for uri, _ in chosen:
             used.add(identity(uri))
         return chosen
 
-    auto_bs = take(bs, 1)
+    # BS means a whitelist-compatible endpoint, not "a Russian exit".
+    # Reserve 11 different non-RU countries: one AUTO plus ten named entries.
+    auto_bs = take(bs, 1, diversify=True, non_ru_only=True)
     auto_standard = take(standard, 1)
-    selected_bs = take(bs, COUNT)
+    selected_bs = take(
+        bs, COUNT, diversify=True,
+        excluded_countries={code for _, code in auto_bs},
+        non_ru_only=True,
+    )
     selected_standard = take(standard, COUNT, diversify=True)
 
     if not auto_bs or not auto_standard or len(selected_bs) != COUNT or len(selected_standard) != COUNT:
         raise SystemExit(
-            "Build stopped; nothing published. Need 1 AUTO + 10 unique named nodes per pool "
-            f"(plus disjoint AUTO nodes). Available after dedup/geo: "
-            f"BS={len(bs)}, ordinary={len(standard)}."
+            "Build stopped; nothing published. Need 1 AUTO + 10 named BS nodes from "
+            "11 distinct non-RU countries, plus 1 AUTO + 10 ordinary nodes. "
+            f"Available after dedup/geo: BS={len(bs)} "
+            f"(non-RU countries={len({code for _, _, _, code in bs if code != 'RU'})}), "
+            f"ordinary={len(standard)}."
         )
 
     output = [
@@ -266,7 +295,8 @@ def main():
 
     (DIST / "subscription.txt").write_text("\n".join(output) + "\n", encoding="utf-8")
     (DIST / "subscription-count.txt").write_text("22\n", encoding="utf-8")
-    print("Selected BS:", ", ".join(code for _, code in selected_bs))
+    print("Selected BS AUTO:", auto_bs[0][1])
+    print("Selected BS (10 different non-RU countries):", ", ".join(code for _, code in selected_bs))
     print("Selected ordinary:", ", ".join(code for _, code in selected_standard))
     print("Published exactly 22 unique nodes: AUTO BS, AUTO ОБЫЧ, 10 BS, 10 ordinary.")
 
