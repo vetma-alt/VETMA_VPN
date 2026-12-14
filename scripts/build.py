@@ -16,7 +16,6 @@ SOURCES = {
     ],
     "bs": ["https://raw.githubusercontent.com/ByeWhiteLists/ByeWhiteLists2/refs/heads/main/ByeWhiteLists2.txt"],
 }
-FLAGS = {"Germany":"🇩🇪","United States":"🇺🇸","Netherlands":"🇳🇱","Finland":"🇫🇮","France":"🇫🇷","Poland":"🇵🇱","United Kingdom":"🇬🇧","Sweden":"🇸🇪","Canada":"🇨🇦","Japan":"🇯🇵","Singapore":"🇸🇬","Turkey":"🇹🇷","Russia":"🇷🇺","Switzerland":"🇨🇭","Romania":"🇷🇴","Czechia":"🇨🇿","Austria":"🇦🇹","Italy":"🇮🇹","Spain":"🇪🇸","Ukraine":"🇺🇦","Hong Kong":"🇭🇰","India":"🇮🇳","Brazil":"🇧🇷"}
 UA = "VETMA-VPN-Builder/1.0"
 def fetch(url):
     try:
@@ -89,18 +88,30 @@ def resolve_ip(host):
     except Exception:
         return None
 
+def is_shared_edge(record):
+    """Reject CDN anycast/front-door IPs whose geo-IP country is not the VPN exit."""
+    asn = str(record.get("asn", "")).lower()
+    org = str(record.get("org", "")).lower()
+    isp = str(record.get("isp", "")).lower()
+    return "13335" in asn or "cloudflare" in org or "cloudflare" in isp
+
 def country_for_ip(ip):
     if not ip: return None
     try:
         req=urllib.request.Request("https://ipwho.is/"+urllib.parse.quote(ip,safe=""),headers={"User-Agent":UA})
         with urllib.request.urlopen(req,timeout=8) as r: d=json.load(r)
-        if d.get("success") and d.get("country"): return d["country"]
+        conn=d.get("connection") or {}
+        if d.get("success") and d.get("country") and d.get("country_code") and not is_shared_edge({
+            "asn":conn.get("asn"),"org":conn.get("org"),"isp":conn.get("isp")}):
+            return (d["country"],d["country_code"].upper())
     except Exception: pass
     try:
-        url="http://ip-api.com/json/"+urllib.parse.quote(ip,safe="")+"?fields=status,country"
+        url="http://ip-api.com/json/"+urllib.parse.quote(ip,safe="")+"?fields=status,country,countryCode,as,org,isp"
         req=urllib.request.Request(url,headers={"User-Agent":UA})
         with urllib.request.urlopen(req,timeout=8) as r: d=json.load(r)
-        if d.get("status")=="success" and d.get("country"): return d["country"]
+        if d.get("status")=="success" and d.get("country") and d.get("countryCode") and not is_shared_edge({
+            "asn":d.get("as"),"org":d.get("org"),"isp":d.get("isp")}):
+            return (d["country"],d["countryCode"].upper())
     except Exception: pass
     return None
 
@@ -110,9 +121,14 @@ def country(uri):
     ip=host if re.fullmatch(r"\d{1,3}(?:\.\d{1,3}){3}",host) else resolve_ip(host)
     return country_for_ip(ip)
 
+def flag(code):
+    if not re.fullmatch(r"[A-Z]{2}", code or "") or code in ("XK",):
+        return None
+    return chr(0x1F1E6+ord(code[0])-ord("A")) + chr(0x1F1E6+ord(code[1])-ord("A"))
+
 def rename(uri,label):
     clean=uri.split("#",1)[0]
-    return clean+"#"+urllib.parse.quote(label,safe=" 🇺🇸🇩🇪🇳🇱🇫🇮🇫🇷🇵🇱🇬🇧🇸🇪🇨🇦🇯🇵🇸🇬🇹🇷🇷🇺🇨🇭🇷🇴🇨🇿🇦🇹🇮🇹🇪🇸🇺🇦🇭🇰🇮🇳🇧🇷🏳️")
+    return clean+"#"+urllib.parse.quote(label,safe=" ")
 def main():
     DIST.mkdir(exist_ok=True)
     pools={}
@@ -143,21 +159,23 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(max_workers=24) as ex:
         geo=list(ex.map(country,geo_targets))
     info={u:c for u,c in zip(geo_targets,geo) if c}
-    std=[(ms,u,info[u]) for ms,u in std_reachable if u in info]
-    bs=[(ms,u,info[u]) for ms,u in bs_ranked if u in info]
+    std=[(ms,u,info[u]) for ms,u in std_reachable if u in info and flag(info[u][1])]
+    bs=[(ms,u,info[u]) for ms,u in bs_ranked if u in info and flag(info[u][1])]
     std.sort(); bs.sort()
     if len(std)<5 or len(bs)<5:
         raise SystemExit(f"Not enough reachable nodes for 12 entries: standard={len(std)}, BS={len(bs)}. No incomplete subscription published.")
-    def flag(c): return FLAGS.get(c,"🌐")
-    # AUTO entries are fastest currently reachable nodes. The same proxy must not
-    # appear again in either named list or in the other pool.
-    def take_unique(pool, used, limit):
+    # AUTO entries are fastest currently reachable nodes. Named entries must also
+    # represent five distinct countries, not merely five different proxy URIs.
+    def take_unique(pool, used, limit, distinct_countries=False):
         picked=[]
-        for ms,u,c in pool:
+        countries=set()
+        for ms,u,geo in pool:
+            name,code=geo
             key=identity(u)
-            if key in used: continue
+            if key in used or (distinct_countries and code in countries): continue
             used.add(key)
-            picked.append((u,c))
+            countries.add(code)
+            picked.append((u,name,code))
             if len(picked)==limit: break
         return picked
 
@@ -166,16 +184,16 @@ def main():
     auto_bs=take_unique(bs,used,1)
     if not auto_std or not auto_bs:
         raise SystemExit("Could not find two distinct reachable AUTO nodes.")
-    chosen=take_unique(std,used,5)
-    chosen_bs=take_unique(bs,used,5)
+    chosen=take_unique(std,used,5,distinct_countries=True)
+    chosen_bs=take_unique(bs,used,5,distinct_countries=True)
     if len(chosen)<5 or len(chosen_bs)<5:
-        raise SystemExit("Need 5 additional unique, geolocated nodes per pool after AUTO; standard=" + str(len(chosen)) + ", BS=" + str(len(chosen_bs)) + ". No incomplete subscription published.")
-    if any(not c for _,c in chosen+chosen_bs):
-        raise SystemExit("A selected node has no verified country; refusing to publish Unknown labels.")
+        raise SystemExit("Need 5 additional unique nodes from 5 different countries per pool after AUTO; standard=" + str(len(chosen)) + ", BS=" + str(len(chosen_bs)) + ". No incomplete subscription published.")
 
     out=[rename(auto_std[0][0],"AUTO"),rename(auto_bs[0][0],"AUTO BS")]
-    out.extend(rename(u,f"{flag(c)} {c}") for u,c in chosen)
-    out.extend(rename(u,f"{flag(c)} 🏳️ {c}") for u,c in chosen_bs)
+    out.extend(rename(u,f"{flag(code)} {name}") for u,name,code in chosen)
+    out.extend(rename(u,f"{flag(code)} 🏳️ {name}") for u,name,code in chosen_bs)
+    print("Selected standard countries:", ", ".join(name for _,name,_ in chosen))
+    print("Selected BS countries:", ", ".join(name for _,name,_ in chosen_bs))
     if len(out)!=12: raise SystemExit("Internal error: subscription must contain exactly 12 entries")
     (DIST/"subscription.txt").write_text("\n".join(out)+"\n",encoding="utf-8")
     (DIST/"subscription-count.txt").write_text("12\n",encoding="utf-8")
