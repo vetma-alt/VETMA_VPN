@@ -4,7 +4,7 @@
 
 ## Источники
 
-- **Обычные VPN:** [0xRadikal/Free-v2ray-Configs](https://github.com/0xRadikal/Free-v2ray-Configs), файл `top100.txt`. В списке только конфиги, прошедшие три независимых раунда реальных запросов через прокси; при выборе приоритет отдаётся разным странам, затем скорости.
+- **Обычные VPN:** [0xRadikal/Free-v2ray-Configs](https://github.com/0xRadikal/Free-v2ray-Configs), файл `verified/configs.txt`. В списке только конфиги, прошедшие три независимых раунда реальных запросов через прокси; при выборе приоритет отдаётся разным странам, затем скорости.
 - **Обход белых списков:** объединённый пул из [MyAppVPN-subs](https://github.com/indelingDanil/MyAppVPN-subs) (`mobile.txt`, проверка VLESS через Xray и мобильные whitelist/SNI/IP-критерии), [zieng2/wl](https://github.com/zieng2/wl) (`vless_universal.txt`, специализированная подписка для мобильных белых списков) и [igareck/vpn-configs-for-russia](https://github.com/igareck/vpn-configs-for-russia) (`Vless-Reality-White-Lists-Rus-Mobile.txt`, тестирование внутри России).
 
 ## Подписка
