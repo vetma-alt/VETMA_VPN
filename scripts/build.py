@@ -95,7 +95,7 @@ def country_for_ip(ip):
 def country(uri):
     host,_=host_port(uri)
     if not host: return None
-    ip=host if re.fullmatch(r"\\d{1,3}(?:\\.\\d{1,3}){3}",host) else resolve_ip(host)
+    ip=host if re.fullmatch(r"\d{1,3}(?:\.\d{1,3}){3}",host) else resolve_ip(host)
     return country_for_ip(ip)
 
 def rename(uri,label):
