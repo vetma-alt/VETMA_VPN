@@ -154,9 +154,9 @@ def main():
     reachable={u:ms for ms,u in candidates}
     std_reachable=sorted((ms,u) for u in pools["standard"] if u in reachable for ms in [reachable[u]])
     bs_ranked=sorted((reachable.get(u,9999),u) for u in pools["bs"])
-    geo_targets=list(dict.fromkeys([u for _,u in std_reachable[:250]]+[u for _,u in bs_ranked[:250]]))
+    geo_targets=list(dict.fromkeys([u for _,u in std_reachable[:1000]]+[u for _,u in bs_ranked[:500]]))
     print("reachable standard:",len(std_reachable),"reachable BS:",sum(1 for u in pools["bs"] if u in reachable))
-    with concurrent.futures.ThreadPoolExecutor(max_workers=24) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=48) as ex:
         geo=list(ex.map(country,geo_targets))
     info={u:c for u,c in zip(geo_targets,geo) if c}
     std=[(ms,u,info[u]) for ms,u in std_reachable if u in info and flag(info[u][1])]
