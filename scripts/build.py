@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build a 12-entry HAPP subscription from public V2Ray sources."""
-import base64, concurrent.futures, json, re, socket, time, urllib.parse, urllib.request
+import base64, concurrent.futures, html, json, re, socket, time, urllib.parse, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +27,7 @@ def fetch(url):
     except Exception as e:
         print("Source unavailable:",url,str(e)[:120]); return ""
 def decode(text):
-    text=text.strip()
+    text=html.unescape(text).strip()
     if not text: return ""
     if "://" in text: return text
     for candidate in (text, text.replace("-","+").replace("_","/")):
