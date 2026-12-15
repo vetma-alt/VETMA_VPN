@@ -4,6 +4,8 @@ import base64
 import html
 import json
 import re
+import socket
+import concurrent.futures
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -16,10 +18,16 @@ UA = "VETMA-VPN-Builder/3.0"
 
 # One source per purpose. Both upstream projects publish pre-validated lists.
 SOURCES = {
-    # Verified + forward secrecy + certificate validation enabled.
-    "ordinary": "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs.txt",
-    # Mobile whitelist pool: IP/SNI whitelist criteria and Xray checks from Russian probes.
-    "bs": "https://raw.githubusercontent.com/indelingDanil/MyAppVPN-subs/output/mobile.txt",
+    # Independent public feeds. Prefer upstream lists explicitly marked reachable / best.
+    "ordinary": [
+        "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/reachable/v2ray.txt",
+        "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub5.txt",
+        "https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_RAW.txt",
+    ],
+    # Dedicated whitelist/bypass pool; replaces the removed MyAppVPN-subs path.
+    "bs": [
+        "https://raw.githubusercontent.com/ByeWhiteLists/ByeWhiteLists2/main/ByeWhiteLists2.txt",
+    ],
 }
 
 URI_RE = re.compile(
@@ -161,21 +169,73 @@ def collect(url):
     return unique
 
 
-def prepare(url, kind):
-    raw = collect(url)
+def endpoint(uri):
+    """Return a TCP endpoint for supported URI formats, or None."""
+    try:
+        if uri.lower().startswith("vmess://"):
+            data = vmess_data(uri)
+            return str(data.get("add", "")), int(data.get("port", 0))
+        parsed = urllib.parse.urlsplit(uri)
+        if parsed.scheme.lower() in ("hy2", "hysteria2", "tuic"):
+            return None  # UDP-based protocols cannot be meaningfully TCP-probed.
+        if parsed.scheme.lower() in ("vless", "trojan", "ss"):
+            return parsed.hostname, parsed.port
+    except Exception:
+        return None
+    return None
+
+
+def tcp_alive(uri):
+    target = endpoint(uri)
+    if target is None:
+        return True
+    host, port = target
+    if not host or not port or not (1 <= port <= 65535):
+        return False
+    try:
+        with socket.create_connection((host, port), timeout=1.8):
+            return True
+    except (OSError, ValueError):
+        return False
+
+
+def prepare(urls, kind):
+    raw = []
+    for url in urls:
+        try:
+            batch = collect(url)
+            print(f"{kind}: source={url.rsplit('/', 1)[-1]}, fetched={len(batch)}")
+            raw.extend(batch)
+        except Exception as exc:
+            print(f"{kind}: source failed: {url} ({exc})")
+
+    unique = []
+    seen = set()
+    for uri in raw:
+        key = identity(uri)
+        if key not in seen:
+            seen.add(key)
+            unique.append(uri)
+
     candidates = []
     missing_country = 0
-    for uri in raw:
+    for uri in unique:
         code = country_code(uri)
         if not code or not country_flag(code):
             missing_country += 1
             continue
         candidates.append((uri, code))
+
+    # Probe a bounded candidate set concurrently; discard dead endpoints.
+    probe_set = candidates[:250]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=40) as pool:
+        statuses = list(pool.map(lambda item: tcp_alive(item[0]), probe_set))
+    live = [item for item, ok in zip(probe_set, statuses) if ok]
     print(
-        f"{kind}: fetched={len(raw)}, unique={len({identity(x) for x in raw})}, "
-        f"country-labelled={len(candidates)}, no-country={missing_country}"
+        f"{kind}: unique={len(unique)}, country-labelled={len(candidates)}, "
+        f"no-country={missing_country}, tcp-reachable={len(live)}/{len(probe_set)}"
     )
-    return candidates
+    return live
 
 
 def choose(candidates, amount, used):
