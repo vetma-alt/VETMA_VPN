@@ -2,6 +2,7 @@
 """Build the VETMA VPN HAPP subscription: 13 ordinary + 10 BS nodes."""
 import base64
 import html
+import ipaddress
 import json
 import re
 import socket
@@ -18,15 +19,13 @@ UA = "VETMA-VPN-Builder/3.0"
 
 # One source per purpose. Both upstream projects publish pre-validated lists.
 SOURCES = {
-    # Independent public feeds. Prefer upstream lists explicitly marked reachable / best.
+    # Morpheus rebuilds these bundles from measured sources and tests real TLS tunnels.
     "ordinary": [
-        "https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/reachable/v2ray.txt",
-        "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/Sub5.txt",
-        "https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_RAW.txt",
+        "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best.txt",
     ],
-    # Dedicated whitelist/bypass pool; replaces the removed MyAppVPN-subs path.
+    # Separate Reality/TLS/Hysteria2-oriented pool for restricted networks.
     "bs": [
-        "https://raw.githubusercontent.com/ByeWhiteLists/ByeWhiteLists2/main/ByeWhiteLists2.txt",
+        "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/iran.txt",
     ],
 }
 
@@ -185,15 +184,37 @@ def endpoint(uri):
     return None
 
 
+def public_endpoint(host, port):
+    """Reject private, loopback, link-local, reserved and non-public destinations."""
+    if not host or not port or not (1 <= port <= 65535):
+        return False
+    host = host.strip().strip("[]").rstrip(".")
+    try:
+        ip = ipaddress.ip_address(host)
+        return ip.is_global
+    except ValueError:
+        pass
+    if not host or host.lower() in ("localhost",) or host.lower().endswith(
+        (".local", ".lan", ".internal", ".localhost", ".home", ".test", ".invalid")
+    ):
+        return False
+    try:
+        answers = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+        ips = {ipaddress.ip_address(item[4][0]) for item in answers}
+        return bool(ips) and all(ip.is_global for ip in ips)
+    except (OSError, ValueError):
+        return False
+
+
 def tcp_alive(uri):
     target = endpoint(uri)
     if target is None:
-        return True
+        return False
     host, port = target
-    if not host or not port or not (1 <= port <= 65535):
+    if not public_endpoint(host, port):
         return False
     try:
-        with socket.create_connection((host, port), timeout=1.8):
+        with socket.create_connection((host, port), timeout=2.5):
             return True
     except (OSError, ValueError):
         return False
