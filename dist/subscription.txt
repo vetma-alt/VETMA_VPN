@@ -5,7 +5,6 @@
 vless://a3d18bab-1760-4002-8d81-41cb3b9fa77a@199.195.254.136:27393?security=reality&encryption=none&pbk=QNCSQOamj8nmYHLUNfsQ9ZhwexU5eGUW3TiNGzCxl3w&headerType=none&fp=chrome&type=tcp&sni=www.apple.com&sid=a827c5c49e9bcf48#AUTO%20%D0%9E%D0%91%D0%AB%D0%A7
 vless://48b0e993-c3a4-4f7e-a771-36c64095fb0e@154.40.137.87:443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.apple.com&fp=safari&pbk=6f45-R8BVMbqU6BUjTTw-edUuD-Ec3IFVu9jlL-f-ng&sid=93923204863bd5bd&type=tcp&headerType=none#AUTO%20BS
 vless://bd6c11e0-0233-4fb1-ba97-8d5f16d7155f@188.114.99.137:2083?security=tls&encryption=none&insecure=0&host=site.check-looks.space&fp=qq&type=ws&allowInsecure=0&sni=site.check-looks.space#%F0%9F%87%A9%F0%9F%87%AAGER%20%7C%20%F0%9F%9A%80
-trojan://UX82473651@logical-kodiak.otter826.click:443?security=tls#%F0%9F%87%AF%F0%9F%87%B5JPN%20%7C%20%F0%9F%9A%80
 vless://46eb36a9-1ac0-4127-9c62-671c55e6f3da@15.204.73.189:80?security=reality&type=tcp&sni=journalofbigdata.springeropen.com&fp=firefox&sid=badc3dc14ab0&pbk=eNKogugQcLeYNThGzdlaD07Gc1aYyxnOUBRCAy6kaxs&encryption=none#%F0%9F%87%AA%F0%9F%87%BAEU%20%7C%20%F0%9F%9A%80
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@167.88.61.119:19999#%F0%9F%87%A7%F0%9F%87%BEBLR%20%7C%20%F0%9F%9A%80
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@142.202.49.80:19999#%F0%9F%87%B3%F0%9F%87%B4NOR%20%7C%20%F0%9F%9A%80
@@ -17,6 +16,7 @@ ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@178.92.58.9:19999#%F0%9F%87%AB%F0%9F%87%B7FR%20%7C%20%F0%9F%9A%80
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@167.17.69.217:19999#%F0%9F%87%AE%F0%9F%87%B3IND%20%7C%20%F0%9F%9A%80
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@149.7.16.241:19999#%F0%9F%87%AC%F0%9F%87%A7UK%20%7C%20%F0%9F%9A%80
+ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@217.216.246.9:19999#%F0%9F%87%B2%F0%9F%87%B0MK%20%7C%20%F0%9F%9A%80
 vless://aadf7985-9cc4-456b-b8ec-7cdd7d5f11a6@38.207.136.179:443?flow=xtls-rprx-vision&fp=random&pbk=qU5Hj4zl68gH-PoXoM8mFW0Ow0HT0xbxsbwgk5aQ0Co&security=reality&sid=e60808a5876b245d&sni=www.apple.com&type=tcp#%F0%9F%87%AD%F0%9F%87%B0HKG%20%7C%20%F0%9F%8F%B3
 vless://33f3c1ee-f026-4f3f-bed3-8c7c01de8a96@50.7.169.243:443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=user.betust.net&fp=firefox&pbk=TXP6hQVE4PdXDEdDk2k_5_f92jcOKZ15Fuw14jCJTQg&sid=c1064ddb&type=tcp&headerType=none#%F0%9F%87%A9%F0%9F%87%AAGER%20%7C%20%F0%9F%8F%B3
 vless://66171cbe-0b4b-4b24-99f6-d5a822f4dc9a@158.101.151.157:443?encryption=none&flow=xtls-rprx-vision&pbk=99eQkMBHqOEKororOWKFlmH8M0o9VaVpV9w1vQIxhz8&security=reality&sid=684c7531e599dec0&sni=www.microsoft.com&type=tcp#%F0%9F%87%AF%F0%9F%87%B5JPN%20%7C%20%F0%9F%8F%B3
