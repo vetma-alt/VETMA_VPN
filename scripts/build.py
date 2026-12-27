@@ -162,6 +162,9 @@ def load_pool(urls, group):
         entries = extract(text)
         added = 0
         for uri in entries:
+            # Prefer protocols that are consistently imported by Happ; avoid VMess in AUTO-BEST.
+            if group == "ordinary" and uri.lower().startswith("vmess://"):
+                continue
             key = identity(uri)
             if key in seen:
                 continue
