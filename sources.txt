@@ -1,7 +1,7 @@
 # Independent sources: category|URL
-# AUTO-BEST: upstream real-proxy test succeeded in all three rounds; sorted fastest first.
-ordinary_auto|https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt
-# Ordinary pool: verified through a real proxied request in all three independent rounds.
+# AUTO-BEST: fresh FAST pool; upstream real-proxy verified, median latency under 800ms.
+ordinary_auto|https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt
+# Ordinary pool: fresh VERIFIED list; real proxied request succeeded in all three rounds.
 ordinary|https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt
-# Special pool: a separate aggregator's protocol-level validation metrics (latency + country).
+# Special pool: independent project with protocol-level validation and measured latency.
 special|https://raw.githubusercontent.com/mrdevmohamed/v2ray-configs/main/server-metrics.json
