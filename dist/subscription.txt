@@ -3,7 +3,7 @@
 #profile-web-page-url: https://t.me/vetmavpn
 #support-url: https://t.me/amvkm
 ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpMQ3Zwcy0xOTktMTY4LTEzNi0xOTMtYmFrODQ0Mw@49.51.39.148:443#AUTO-BEST
-vless://48ff2b70-e180-582f-8866-d9a2edeed5f5@15.204.97.216:23576?flow=xtls-rprx-vision&type=tcp&headerType=none&security=reality&fp=chrome&sni=fuck.rkn&pbk=1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s#AUTO-BYPASS
+vless://224e5387-a8b9-43e1-b3ae-eef73fe1945c@193.42.38.158:443?security=reality&flow=xtls-rprx-vision&pbk=9v1RU3Tryalm3GfYhAVUZYrX1o6PPdoorUAzz0Nvigs&sid=2bbf564be527e2ca&fp=chrome&sni=www.ubuntu.com&type=tcp&headerType=none&host=www.ubuntu.com&path=/#AUTO-BYPASS
 trojan://SvCfTrojanbcdd0a945ddc@proxy.csctvawtfagent.com:443?path=/trojan-cf&security=tls&insecure=0&type=ws&allowInsecure=0&sni=proxy.csctvawtfagent.com#%F0%9F%87%BA%F0%9F%87%B8USA%20%7C%20%F0%9F%9A%80
 vless://1f95dfa5-feea-4020-a33f-9e9398256643@85d7c15fb5b2.xorvia.ir:443?security=tls&type=tcp&sni=static.65.198.233.167.clients.your-server.de&fp=chrome&alpn=h2%2Chttp%2F1.1&flow=xtls-rprx-vision#%F0%9F%87%A9%F0%9F%87%AAGER%20%7C%20%F0%9F%9A%80
 vless://7f116341-0109-4266-875b-828176e74040@109.176.202.7:443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=id-nl-01.mintrocket.org&fp=chrome&pbk=XU7da9vkBex4TUPo1d-ctFY_N6zouBiCRnbnUK82i3Q&sid=fee1f986a72444db&type=tcp&headerType=none#%F0%9F%87%A9%F0%9F%87%B0DNK%20%7C%20%F0%9F%9A%80
@@ -14,13 +14,13 @@ vless://9285b55d-ad50-4908-a1ad-9be28427c462@85.155.149.171:443?encryption=none&
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@149.50.214.5:19999#%F0%9F%87%A8%F0%9F%87%ADCHE%20%7C%20%F0%9F%9A%80
 ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpsRE4zLUh2VTUyQVdwalFqMERpMjFQVVFPMkNBNUMyXw@188.130.154.46.nip.io:7341?type=tcp#%F0%9F%87%B1%F0%9F%87%BBLVA%20%7C%20%F0%9F%9A%80
 vless://54a84681-99f5-4cff-b42a-832746b0877d@104.18.45.170:443?encryption=none&security=tls&sni=xx.jimobenpao.com&fp=chrome&alpn=http%2F1.1&type=ws&host=xx.jimobenpao.com&path=%2F&insecure=0#%F0%9F%87%B8%F0%9F%87%ACSGP%20%7C%20%F0%9F%9A%80
-vless://48ff2b70-e180-582f-8866-d9a2edeed5f5@15.204.97.219:23576?security=reality&encryption=none&pbk=1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s&headerType=none&fp=chrome&type=tcp&flow=xtls-rprx-vision&sni=fuck.rkn&sid=01#%F0%9F%87%BA%F0%9F%87%B8USA%20%7C%20%F0%9F%8F%B3
-vless://224e5387-a8b9-43e1-b3ae-eef73fe1945c@193.42.38.158:443?security=reality&flow=xtls-rprx-vision&pbk=9v1RU3Tryalm3GfYhAVUZYrX1o6PPdoorUAzz0Nvigs&sid=2bbf564be527e2ca&fp=chrome&sni=www.ubuntu.com&type=tcp&headerType=none&host=www.ubuntu.com&path=/#%F0%9F%87%A7%F0%9F%87%ACBGR%20%7C%20%F0%9F%8F%B3
+ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@158.173.4.209:19999#%F0%9F%87%BA%F0%9F%87%B8USA%20%7C%20%F0%9F%8F%B3
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@185.122.130.9:19999#%F0%9F%87%AC%F0%9F%87%A7GBR%20%7C%20%F0%9F%8F%B3
-vmess://eyJzY3kiOiJhdXRvIiwidHlwZSI6Im5vbmUiLCJwcyI6IvCfh6jwn4emQ0FOIHwg8J+PsyIsImFkZCI6IjE2OS4xOTcuMTQyLjIyIiwibmV0IjoidGNwIiwicG9ydCI6IjE4MDAwIiwiaWQiOiJmOGM4ZGMzZC0wZDM3LTQ2YjAtOGIzNC1hNzIzMjg4MmZjZmUiLCJ2IjoiMiIsIm5hbWUiOiLwn4eo8J+HpkNBTiB8IPCfj7MifQ==
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@178.93.212.153:19999#%F0%9F%87%BA%F0%9F%87%A6UKR%20%7C%20%F0%9F%8F%B3
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@45.86.51.18:19999#%F0%9F%87%A8%F0%9F%87%BFCZE%20%7C%20%F0%9F%8F%B3
+ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@172.111.38.94:19999#%F0%9F%87%A8%F0%9F%87%A6CAN%20%7C%20%F0%9F%8F%B3
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@151.242.20.9:19999#%F0%9F%87%AD%F0%9F%87%B0HKG%20%7C%20%F0%9F%8F%B3
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@149.40.57.133:19999#%F0%9F%87%A9%F0%9F%87%AAGER%20%7C%20%F0%9F%8F%B3
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@185.215.132.9:19999#%F0%9F%87%AA%F0%9F%87%B8ESP%20%7C%20%F0%9F%8F%B3
 ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@185.230.230.18:19999#%F0%9F%87%BF%F0%9F%87%A6ZAF%20%7C%20%F0%9F%8F%B3
+ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@45.89.173.234:19999#%F0%9F%87%B0%F0%9F%87%ADKHM%20%7C%20%F0%9F%8F%B3
