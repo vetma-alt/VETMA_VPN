@@ -15,7 +15,7 @@ from v2ray_checker import run_check
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 UA = "VETMA-VPN/2.0"
-PATTERN = re.compile(r"(?i)(?:vless|vmess|trojan)://[^\\s\\\"'<>]+")
+PATTERN = re.compile(r"(?i)(?:vless|vmess|trojan)://[^\s\"'<>]+")
 MAX_CANDIDATES = 60
 MAX_SERVERS = 5
 
@@ -30,7 +30,7 @@ def decode_feed(payload, depth=0):
     payload = html.unescape(payload).strip()
     if "://" in payload or depth >= 2:
         return payload
-    compact = re.sub(r"\\s+", "", payload)
+    compact = re.sub(r"\s+", "", payload)
     try:
         raw = base64.urlsafe_b64decode(compact + "=" * (-len(compact) % 4)).decode("utf-8", "ignore")
         if "://" in raw:
@@ -100,7 +100,7 @@ def main():
         raise SystemExit("No candidates found; refusing to publish an untested subscription.")
 
     # Xray launches each node and requests a real HTTPS URL through its local SOCKS proxy.
-    checked = run_check("\\n".join(candidates), timeout=12, concurrent=4)
+    checked = run_check("\n".join(candidates), timeout=12, concurrent=4)
     if checked.get("error"):
         raise SystemExit(f"Xray check failed: {checked['error']}")
     working = checked.get("working") or []
@@ -112,8 +112,8 @@ def main():
             "#profile-web-page-url: https://t.me/vetmavpn",
             "#support-url: https://t.me/amvkm",
         ]
-        (DIST / "subscription.txt").write_text("\\n".join(output) + "\\n", encoding="utf-8")
-        (DIST / "subscription-count.txt").write_text("0\\n", encoding="utf-8")
+        (DIST / "subscription.txt").write_text("\n".join(output) + "\n", encoding="utf-8")
+        (DIST / "subscription-count.txt").write_text("0\n", encoding="utf-8")
         print("No nodes passed the real HTTPS-through-proxy test.")
         return
 
@@ -141,8 +141,8 @@ def main():
     for index, uri in enumerate(selected, 1):
         output.append(uri.split("#", 1)[0] + "#" + urllib.parse.quote(f"SERVER-{index:02d}", safe=""))
 
-    (DIST / "subscription.txt").write_text("\\n".join(output) + "\\n", encoding="utf-8")
-    (DIST / "subscription-count.txt").write_text(f"{len(selected)}\\n", encoding="utf-8")
+    (DIST / "subscription.txt").write_text("\n".join(output) + "\n", encoding="utf-8")
+    (DIST / "subscription-count.txt").write_text(f"{len(selected)}\n", encoding="utf-8")
     print(f"Published AUTO + {len(selected)} tested unique server(s).")
 
 
