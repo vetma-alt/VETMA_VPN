@@ -1,2 +1,5 @@
-https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/best.txt
-https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/iran.txt
+# Source rows: group|URL
+# ordinary: upstream configs that passed 3 independent real proxied HTTP checks
+ordinary|https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt
+# bypass: upstream configs that passed Google service reachability checks through the proxy
+bypass|https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/configs.txt
