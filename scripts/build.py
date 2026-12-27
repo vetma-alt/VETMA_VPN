@@ -100,7 +100,7 @@ def main():
         raise SystemExit("No candidates found; refusing to publish an untested subscription.")
 
     # Xray launches each node and requests a real HTTPS URL through its local SOCKS proxy.
-    checked = run_check("\n".join(candidates), timeout=12, concurrent=4)
+    checked = run_check("# VETMA candidate list\n" + "\n".join(candidates), timeout=12, concurrent=4)
     if checked.get("error"):
         raise SystemExit(f"Xray check failed: {checked['error']}")
     working = checked.get("working") or []
