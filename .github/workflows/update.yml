@@ -1,4 +1,4 @@
-name: Build VETMA VPN subscription
+name: Build VETMA VPN subscription # subscription layout: 2 auto + 10 ordinary + 5 special
 
 on:
   schedule:
