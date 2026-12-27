@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the VETMA VPN HAPP subscription: 13 ordinary + 10 BS nodes."""
+"""Build the VETMA VPN HAPP subscription: 23 BEST + 4 BYPASS nodes."""
 import base64
 import html
 import ipaddress
@@ -13,8 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-ORDINARY_NAMED = 13
-BS_NAMED = 10
+ORDINARY_NAMED = 22
+BS_NAMED = 3
 UA = "VETMA-VPN-Builder/3.0"
 
 # One source per purpose. Both upstream projects publish pre-validated lists.
@@ -35,8 +35,8 @@ URI_RE = re.compile(
 
 # Short display labels. Country flags are generated from the source ISO-2 code.
 DISPLAY_CODES = {
-    "DE": "GER", "FR": "FR", "US": "USA", "CA": "CAN", "NL": "NED",
-    "CH": "SUI", "GB": "UK", "SE": "SWE", "JP": "JPN", "KR": "KOR",
+    "DE": "GER", "FR": "FRA", "US": "USA", "CA": "CAN", "NL": "NLD",
+    "CH": "CHE", "GB": "GBR", "SE": "SWE", "JP": "JPN", "KR": "KOR",
     "IT": "ITA", "ES": "ESP", "PL": "POL", "FI": "FIN", "RU": "RUS",
     "UA": "UKR", "BR": "BRA", "TR": "TUR", "AT": "AUT", "BE": "BEL",
     "CZ": "CZE", "EE": "EST", "LV": "LAT", "LT": "LTU", "NO": "NOR",
@@ -317,22 +317,20 @@ def main():
         "#profile-update-interval: 1",
         "#profile-web-page-url: https://t.me/vetmavpn",
         "#support-url: https://t.me/amvkm",
-        rename(ordinary[0][0], "AUTO ОБЫЧ"),
-        rename(bs[0][0], "AUTO BS"),
+        rename(ordinary[0][0], "AUTO-BEST"),
+        *[rename(uri, f"{country_flag(code)}{DISPLAY_CODES.get(code, code)} | @amvkm")
+          for uri, code in ordinary[1:]],
+        rename(bs[0][0], "AUTO-BYPASS"),
     ]
     output.extend(
-        rename(uri, f"{country_flag(code)}{DISPLAY_CODES.get(code, code)} | 🚀")
-        for uri, code in ordinary[1:]
-    )
-    output.extend(
-        rename(uri, f"{country_flag(code)}{DISPLAY_CODES.get(code, code)} | 🏳")
+        rename(uri, f"{country_flag(code)}{DISPLAY_CODES.get(code, code)} | @amvkm")
         for uri, code in bs[1:]
     )
 
     entries = [line for line in output if not line.startswith("#")]
     keys = [identity(line) for line in entries]
-    if len(entries) != 25 or len(set(keys)) != 25:
-        raise SystemExit("Internal validation failed: expected exactly 25 unique entries.")
+    if len(entries) != 27 or len(set(keys)) != 27:
+        raise SystemExit("Internal validation failed: expected exactly 27 unique entries.")
 
     # Validate names using each protocol's actual display-name field.
     def display_name(uri):
@@ -341,24 +339,24 @@ def main():
         return urllib.parse.unquote(uri.rsplit("#", 1)[-1])
 
     all_names = [display_name(line) for line in entries]
-    if all_names[0] != "AUTO ОБЫЧ" or all_names[1] != "AUTO BS":
+    if all_names[0] != "AUTO-BEST" or all_names[23] != "AUTO-BYPASS":
         raise SystemExit("AUTO display-name validation failed.")
-    ordinary_names = all_names[2:15]
-    bs_names = all_names[15:25]
-    if len(ordinary_names) != 13 or any(not name.endswith("| 🚀") for name in ordinary_names):
-        raise SystemExit("Ordinary group label validation failed.")
-    if len(bs_names) != 10 or any(not name.endswith("| 🏳") for name in bs_names):
-        raise SystemExit("BS group label validation failed.")
+    best_names = all_names[1:23]
+    bypass_names = all_names[24:27]
+    if len(best_names) != 22 or any(not name.endswith("| @amvkm") for name in best_names):
+        raise SystemExit("BEST group label validation failed.")
+    if len(bypass_names) != 3 or any(not name.endswith("| @amvkm") for name in bypass_names):
+        raise SystemExit("BYPASS group label validation failed.")
 
     (DIST / "subscription.txt").write_text(
         "\n".join(output) + "\n", encoding="utf-8"
     )
-    (DIST / "subscription-count.txt").write_text("25\n", encoding="utf-8")
+    (DIST / "subscription-count.txt").write_text("27\n", encoding="utf-8")
 
-    print("ORDER: AUTO ОБЫЧ, AUTO BS, 13 ordinary, 10 BS")
+    print("ORDER: AUTO-BEST, BEST-01..22, AUTO-BYPASS, BYPASS-01..03")
     print("Ordinary countries:", ", ".join(code for _, code in ordinary))
     print("BS countries:", ", ".join(code for _, code in bs))
-    print("Published exactly 25 unique proxy entries.")
+    print("Published exactly 27 unique proxy entries.")
 
 
 if __name__ == "__main__":
