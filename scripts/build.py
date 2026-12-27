@@ -14,7 +14,7 @@ DIST = ROOT / "dist"
 BEST_NAMED = 22
 BYPASS_NAMED = 3
 UA = "VETMA-VPN-Builder/4.0"
-URI_RE = re.compile(r"(?im)^\\s*((?:vless|vmess|trojan|ss|hy2|hysteria2|tuic)://\\S+)\\s*$")
+URI_RE = re.compile(r"(?im)^\s*((?:vless|vmess|trojan|ss|hy2|hysteria2|tuic)://\S+)\s*$")
 
 # ISO-3166 alpha-2 -> short display code. EU and other non-country labels are excluded.
 COUNTRIES = {
@@ -61,7 +61,7 @@ def read_sources():
 def decode_payload(text):
     text = html.unescape(text).strip()
     if "://" not in text:
-        compact = re.sub(r"\\s+", "", text)
+        compact = re.sub(r"\s+", "", text)
         try:
             decoded = base64.urlsafe_b64decode(compact + "=" * ((4 - len(compact) % 4) % 4)).decode("utf-8", "ignore")
             if "://" in decoded:
@@ -115,7 +115,7 @@ def flag_to_code(flag):
 
 def country_code(uri):
     name = remark(uri)
-    flags = re.findall(r"[\\U0001F1E6-\\U0001F1FF]{2}", name)
+    flags = re.findall(r"[\U0001F1E6-\U0001F1FF]{2}", name)
     for flag in flags:
         code = flag_to_code(flag)
         if code:
@@ -144,7 +144,7 @@ def rename(uri, label):
 
 
 def source_test_age(text, url):
-    match = re.search(r"(?im)^#\\s*tested:\\s*(.+?)\\s*$", text)
+    match = re.search(r"(?im)^#\s*tested:\s*(.+?)\s*$", text)
     if not match:
         raise ValueError("source has no tested-at timestamp")
     tested = dt.datetime.strptime(match.group(1).strip(), "%Y-%m-%d %H:%M UTC").replace(tzinfo=dt.timezone.utc)
@@ -239,8 +239,8 @@ def main():
         raise SystemExit("AUTO order/name validation failed.")
     if any(not x.endswith("| @amvkm") for x in names[1:23] + names[24:]):
         raise SystemExit("Country label validation failed.")
-    (DIST / "subscription.txt").write_text("\\n".join(output) + "\\n", encoding="utf-8")
-    (DIST / "subscription-count.txt").write_text("27\\n", encoding="utf-8")
+    (DIST / "subscription.txt").write_text("\n".join(output) + "\n", encoding="utf-8")
+    (DIST / "subscription-count.txt").write_text("27\n", encoding="utf-8")
     print("ORDER: AUTO-BEST, BEST-01..22, AUTO-BYPASS, BYPASS-01..03")
     print("Ordinary countries:", ", ".join(code for _, code in ordinary))
     print("Bypass countries:", ", ".join(code for _, code in bypass))
