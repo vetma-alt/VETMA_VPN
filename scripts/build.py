@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a 22-node VETMA HAPP subscription from independently tested public pools."""
+"""Build a 17-node VETMA HAPP subscription from independently tested public pools."""
 import base64
 import datetime as dt
 import html
@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 ORDINARY_COUNT = 10
-SPECIAL_COUNT = 10
+SPECIAL_COUNT = 5
 UA = "VETMA-VPN-Builder/5.0"
 SUPPORTED = ("vless", "vmess", "trojan", "ss", "hy2", "hysteria2", "tuic")
 URI_RE = re.compile(r"(?im)^\s*((?:vless|vmess|trojan|ss|hy2|hysteria2|tuic)://\S+)\s*$")
@@ -289,8 +289,8 @@ def main():
 
     entries = [line for line in output if not line.startswith("#")]
     keys = [identity(line) for line in entries]
-    if len(entries) != 22 or len(set(keys)) != 22 or len({endpoint(x) for x in entries}) != 22:
-        raise SystemExit("Validation failed: expected exactly 22 unique configs and endpoints.")
+    if len(entries) != 17 or len(set(keys)) != 17 or len({endpoint(x) for x in entries}) != 17:
+        raise SystemExit("Validation failed: expected exactly 17 unique configs and endpoints.")
     def display_name(uri):
         if uri.lower().startswith("vmess://"):
             return str(vmess_data(uri).get("ps") or "")
@@ -300,14 +300,14 @@ def main():
         raise SystemExit("AUTO order/name validation failed.")
     if any(not x.endswith(" | 🚀") for x in names[2:12]):
         raise SystemExit("Ordinary category naming validation failed.")
-    if any(not x.endswith(" | 🏳") for x in names[12:22]):
+    if any(not x.endswith(" | 🏳") for x in names[12:17]):
         raise SystemExit("Special category naming validation failed.")
     (DIST / "subscription.txt").write_text("\n".join(output) + "\n", encoding="utf-8")
     (DIST / "subscription-count.txt").write_text("22\n", encoding="utf-8")
-    print("ORDER: AUTO-BEST, AUTO-BYPASS, 10 ordinary, 10 special")
+    print("ORDER: AUTO-BEST, AUTO-BYPASS, 10 ordinary, 5 special")
     print("Ordinary countries:", ", ".join(code for _, code, _ in ordinary))
     print("Special countries:", ", ".join(code for _, code, _ in special))
-    print("Published exactly 22 unique nodes from fresh upstream test datasets.")
+    print("Published exactly 17 unique nodes from fresh upstream test datasets.")
 
 
 if __name__ == "__main__":
