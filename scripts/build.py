@@ -73,7 +73,13 @@ def decode_payload(text):
 
 def extract(text):
     text = decode_payload(text)
-    return [m.group(1).rstrip("),;") for m in URI_RE.finditer(text)]
+    # Keep spaces in URI fragments: country labels often contain flags after a space.
+    items = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if re.match(r"(?i)^(?:vless|vmess|trojan|ss|hy2|hysteria2|tuic)://", line):
+            items.append(line.rstrip("),;"))
+    return items
 
 
 def vmess_data(uri):
