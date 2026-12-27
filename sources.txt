@@ -1,6 +1,2 @@
-# Fresh public feeds: TCP/Reality VLESS and VMess candidates, then independently Xray-tested before publication.
-https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/port_11443.txt
-https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/port_10443.txt
-https://raw.githubusercontent.com/hamedcode/port-based-v2ray-configs/main/sub/port_11371.txt
-https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/super-sub.txt
-https://raw.githubusercontent.com/nodesradar/nodesradar-en/main/README.md
+# Single-protocol feed: upstream reports Xray-tested VLESS nodes; local build re-tests every node before publishing.
+https://raw.githubusercontent.com/mehrtat/vless-collector/main/vless.txt
