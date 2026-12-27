@@ -1,5 +1,4 @@
-# Public feeds only. No country whitelist, no verified-only gate, no GitHub API freshness check.
-https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/super-sub.txt
-https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt
-https://raw.githubusercontent.com/patterniha/Free-Configs/main/configs.txt
-https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt
+# Sources include one prefiltered feed and one speed-tested feed; final gate is Xray HTTPS-through-proxy.
+https://raw.githubusercontent.com/4n0nymou3/multi-proxy-config-fetcher/main/configs/proxy_configs_tested.txt
+https://raw.githubusercontent.com/luxxuria/harvester/main/speed_tested.txt
+https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/secure/configs.txt
