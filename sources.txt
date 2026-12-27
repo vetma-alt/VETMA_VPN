@@ -1,5 +1,7 @@
-# Source rows: group|URL
-# Ordinary: upstream FAST tier, all configs verified with median latency below 800 ms
-ordinary|https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt
-# Special: upstream Google-tested pool; includes YouTube and other Google endpoint checks
-bypass|https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/configs.txt
+# Independent sources: category|URL
+# AUTO-BEST: upstream real-proxy test succeeded in all three rounds; sorted fastest first.
+ordinary_auto|https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt
+# Ordinary pool: verified through a real proxied request in all three independent rounds.
+ordinary|https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt
+# Special pool: a separate aggregator's protocol-level validation metrics (latency + country).
+special|https://raw.githubusercontent.com/mrdevmohamed/v2ray-configs/main/server-metrics.json
