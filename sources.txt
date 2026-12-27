@@ -1,5 +1,5 @@
 # Source rows: group|URL
-# Ordinary: upstream TOP list, ordered by measured median latency; VMess filtered in builder
-ordinary|https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt
+# Ordinary: upstream FAST tier, all configs verified with median latency below 800 ms
+ordinary|https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/fast/configs.txt
 # Special: upstream Google-tested pool; includes YouTube and other Google endpoint checks
 bypass|https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/configs.txt
