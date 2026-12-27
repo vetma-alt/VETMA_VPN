@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 UA = "VETMA-VPN/2.0"
 PATTERN = re.compile(r"(?i)(?:vless|vmess|trojan)://[^\s\"'<>]+")
-MAX_CANDIDATES = 60
+MAX_CANDIDATES = 120
 MAX_SERVERS = 5
 
 
