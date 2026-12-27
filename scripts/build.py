@@ -28,7 +28,7 @@ def fetch(url):
 
 def decode_feed(payload, depth=0):
     payload = html.unescape(payload).strip()
-    if "://" in payload or depth >= 2:
+    if PATTERN.search(payload) or depth >= 2:
         return payload
     compact = re.sub(r"\s+", "", payload)
     try:
