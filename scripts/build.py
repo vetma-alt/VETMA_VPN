@@ -79,6 +79,17 @@ def vmess_data(uri):
     return json.loads(base64.urlsafe_b64decode(raw).decode("utf-8"))
 
 
+def endpoint(uri):
+    try:
+        if uri.lower().startswith("vmess://"):
+            d = vmess_data(uri)
+            return ((str(d.get("add") or "")).lower(), int(d.get("port") or 0))
+        p = urllib.parse.urlsplit(uri)
+        return ((p.hostname or "").lower(), p.port or 0)
+    except Exception:
+        return uri.split("#", 1)[0]
+
+
 def identity(uri):
     try:
         if uri.lower().startswith("vmess://"):
@@ -174,12 +185,12 @@ def load_text_pool(urls, group):
         entries = extract(text)
         added = 0
         for uri in entries:
-            if uri.split("://", 1)[0].lower() not in SUPPORTED:
+            if uri.split("://", 1)[0].lower() not in SUPPORTED or uri.lower().startswith("vmess://"):
                 continue
             code = country_code(uri)
             if not code:
                 continue
-            key = identity(uri)
+            key = endpoint(uri)
             if key in seen:
                 continue
             seen.add(key)
@@ -202,7 +213,7 @@ def load_special_pool(urls):
                 continue
             if float(item.get("latency_ms", 999999)) > 1800:
                 continue
-            key = identity(uri)
+            key = endpoint(uri)
             if key in seen:
                 continue
             seen.add(key)
@@ -218,19 +229,19 @@ def choose(pool, amount, used):
     selected, selected_keys, countries = [], set(), set()
     for uri, code, latency in pool:
         key = identity(uri)
-        if key in used or key in selected_keys or code in countries:
+        if endpoint(uri) in used or endpoint(uri) in selected_keys or code in countries:
             continue
         selected.append((uri, code, latency))
-        selected_keys.add(key)
+        selected_keys.add(endpoint(uri))
         countries.add(code)
         if len(selected) == amount:
             return selected
     for uri, code, latency in pool:
         key = identity(uri)
-        if key in used or key in selected_keys:
+        if endpoint(uri) in used or endpoint(uri) in selected_keys:
             continue
         selected.append((uri, code, latency))
-        selected_keys.add(key)
+        selected_keys.add(endpoint(uri))
         if len(selected) == amount:
             return selected
     return selected
@@ -247,17 +258,17 @@ def main():
     auto_best = choose(auto_pool, 1, used)
     if len(auto_best) != 1:
         raise SystemExit("No fresh verified AUTO-BEST node; refusing to publish.")
-    used.add(identity(auto_best[0][0]))
+    used.add(endpoint(auto_best[0][0]))
 
     auto_special = choose(special_pool, 1, used)
     if len(auto_special) != 1:
         raise SystemExit("No fresh protocol-tested AUTO-BYPASS node; refusing to publish.")
-    used.add(identity(auto_special[0][0]))
+    used.add(endpoint(auto_special[0][0]))
 
     ordinary = choose(ordinary_pool, ORDINARY_COUNT, used)
     if len(ordinary) != ORDINARY_COUNT:
         raise SystemExit(f"Only {len(ordinary)} unique ordinary nodes; need {ORDINARY_COUNT}. No publish.")
-    used.update(identity(uri) for uri, _, _ in ordinary)
+    used.update(endpoint(uri) for uri, _, _ in ordinary)
 
     special = choose(special_pool, SPECIAL_COUNT, used)
     if len(special) != SPECIAL_COUNT:
@@ -276,8 +287,8 @@ def main():
 
     entries = [line for line in output if not line.startswith("#")]
     keys = [identity(line) for line in entries]
-    if len(entries) != 22 or len(set(keys)) != 22:
-        raise SystemExit("Validation failed: expected exactly 22 unique configs.")
+    if len(entries) != 22 or len(set(keys)) != 22 or len({endpoint(x) for x in entries}) != 22:
+        raise SystemExit("Validation failed: expected exactly 22 unique configs and endpoints.")
     def display_name(uri):
         if uri.lower().startswith("vmess://"):
             return str(vmess_data(uri).get("ps") or "")
