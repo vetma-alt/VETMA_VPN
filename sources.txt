@@ -1,5 +1,5 @@
 # Source rows: group|URL
-# ordinary: upstream configs that passed 3 independent real proxied HTTP checks
-ordinary|https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/configs.txt
-# bypass: upstream configs that passed Google service reachability checks through the proxy
+# Ordinary: upstream TOP list, ordered by measured median latency; VMess filtered in builder
+ordinary|https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/top100.txt
+# Special: upstream Google-tested pool; includes YouTube and other Google endpoint checks
 bypass|https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/google/configs.txt
