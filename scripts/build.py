@@ -209,7 +209,9 @@ def load_special_pool(urls):
         for item in sorted(data, key=lambda x: float(x.get("latency_ms", 999999))):
             uri = str(item.get("config") or "").strip()
             code = str(item.get("country_code") or "").upper()
-            if not uri or code not in COUNTRIES or uri.split("://", 1)[0].lower() not in SUPPORTED:
+            if not uri or code not in COUNTRIES or uri.split("://", 1)[0].lower() not in SUPPORTED or uri.lower().startswith("vmess://"):
+                continue
+            if "fuck" in uri.lower() or "porn" in uri.lower() or "xxx" in uri.lower():
                 continue
             if float(item.get("latency_ms", 999999)) > 1800:
                 continue
